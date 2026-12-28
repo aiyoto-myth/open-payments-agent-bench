@@ -23,6 +23,7 @@ from benchmark.protocol_specs import (
     ILPPrepare,
     ILPReject,
     derive_stream_fulfillment_and_condition,
+    deterministic_seed,
     verify_ilp_fulfillment,
 )
 
@@ -170,7 +171,7 @@ def simulate_stream_transfer(
     Implements STREAM packet-size discovery on F08, AIMD backoff on T04,
     and clean retry on R00 while verifying SHA-256 hashlocks on every fulfillment.
     """
-    rng = random.Random(seed ^ hash((corridor.corridor_id, int(round(target_amount_usd * 1_000_000)))))
+    rng = random.Random(deterministic_seed(seed, corridor.corridor_id, int(round(target_amount_usd * 1_000_000))))
     hops = _build_hops(corridor)
     shared_secret = f"stream-secret-{corridor.corridor_id}".encode("utf-8")
 

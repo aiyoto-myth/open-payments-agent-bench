@@ -22,6 +22,7 @@ from typing import Dict, List, Optional, Tuple
 
 from benchmark.corridors import CorridorSpec
 from benchmark.op_control_plane import compute_quote_lock_hedging_spread_bps
+from benchmark.protocol_specs import deterministic_seed
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ def run_idempotency_audit(
     seed: int = 20270117,
 ) -> IdempotencyAuditResult:
     """Compare naive autonomous retries vs. idempotent Open Payments submission under ambiguous timeouts."""
-    rng = random.Random(seed ^ hash((corridor.corridor_id, int(ambiguous_timeout_prob * 10_000))))
+    rng = random.Random(deterministic_seed(seed, corridor.corridor_id, int(ambiguous_timeout_prob * 10_000)))
 
     naive_dups = 0
     naive_total_debits = 0
@@ -134,7 +135,7 @@ def run_quote_lock_sensitivity(
     seed: int = 20270117,
 ) -> List[QuoteLockSweepRow]:
     """Sweep quote-lock durations to measure the spread vs. expiry-abort trade-off."""
-    rng = random.Random(seed ^ hash(("quote_sweep", corridor.corridor_id)))
+    rng = random.Random(deterministic_seed(seed, "quote_sweep", corridor.corridor_id))
     # Agent LLM reasoning + tool execution delay between quote creation and outgoing payment:
     # Log-normal with median ~12s and heavy tail (representing autonomous multi-step tool latency).
     simulated_holds = [rng.lognormvariate(math.log(12.0), 0.85) for _ in range(trials)]

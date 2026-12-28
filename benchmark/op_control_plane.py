@@ -22,6 +22,7 @@ from benchmark.protocol_specs import (
     GNAPGrant,
     OpenPaymentsQuote,
     build_rfc9421_signature,
+    deterministic_seed,
     verify_rfc9421_signature,
 )
 
@@ -112,7 +113,7 @@ def simulate_control_plane(
     if strategy not in ("S1_PER_TX_INTERACTIVE", "S2_BOUNDED_RECURRING", "S3_SESSION_STREAM"):
         raise ValueError(f"Unknown strategy: {strategy}")
 
-    rng = random.Random(seed ^ hash((corridor.corridor_id, workload.workload_id, strategy)))
+    rng = random.Random(deterministic_seed(seed, corridor.corridor_id, workload.workload_id, strategy))
     key_id = f"key-{corridor.corridor_id.lower()}"
     secret = f"op-signing-secret-{corridor.corridor_id}".encode("utf-8")
     n_calls = workload.calls_per_session

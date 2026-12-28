@@ -69,14 +69,14 @@ def test_r00_timeout_recovery_never_double_debits() -> None:
         connector_max_packet_usd=0.50,
         connector_liquidity_usd=50.0,
         liquidity_refill_usd_per_sec=20.0,
-        packet_timeout_prob=0.20,
+        packet_timeout_prob=0.30,
         legacy_rpw_pct=6.5,
         legacy_rpw_fixed_usd=3.0,
     )
-    res = simulate_stream_transfer(noisy, target_amount_usd=5.00, initial_packet_usd=0.50, seed=99)
+    res = simulate_stream_transfer(noisy, target_amount_usd=10.00, initial_packet_usd=0.50, seed=99)
     assert res.rejects_r00 >= 1
     assert res.value_conserved is True
-    assert res.delivered_source_usd == pytest.approx(5.00, abs=1e-6)
+    assert res.delivered_source_usd == pytest.approx(10.00, abs=1e-6)
     assert 0.0 < res.goodput_ratio < 1.0
 
 

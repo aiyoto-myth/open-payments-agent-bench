@@ -73,6 +73,16 @@ class ILPReject:
     maximum_amount_minor: int = 0  # Populated on F08 (Amount Too Large) per RFC-0027
 
 
+def deterministic_seed(base_seed: int, *parts: object) -> int:
+    """Derive a cross-process deterministic PRNG seed independent of PYTHONHASHSEED."""
+    h = hashlib.sha256()
+    h.update(str(base_seed).encode("utf-8"))
+    for p in parts:
+        h.update(b"|")
+        h.update(str(p).encode("utf-8"))
+    return int.from_bytes(h.digest()[:8], "big")
+
+
 def derive_stream_fulfillment_and_condition(
     shared_secret: bytes, sequence: int, payload: bytes = b""
 ) -> Tuple[bytes, bytes]:
